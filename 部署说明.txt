@@ -1,0 +1,4 @@
+【GitHub Pages #1：黑胶声场实验室（AI短剧声音设计与多语混音手册）】
+1. 新建 GitHub 公开仓库，将本文件夹内所有文件（含 index.html、images/、.nojekyll、robots.txt、sitemap.xml）上传到仓库根目录。
+2. 进入仓库 Settings -> Pages -> Deploy from a branch -> main / (root) -> Save。
+3. 等待 1-2 分钟即可访问，配图全部为本地相对路径 images/hero.jpg 与 images/feature.jpg。

@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>黑胶声场实验室 · 2026 AI 短剧声音设计、配乐情绪曲线与多语配音混音手册</title>
+<meta name="description" content="系统拆解2026 AI短剧与漫剧的声音工程全案：涵盖Suno/Udio配乐结构、ElevenLabs角色声纹克隆、环境拟音Foley层次、-14 LUFS响度母带标准与多语出海配音口型对齐，内置交互式四轨混音配比控制台。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="黑胶声场实验室 · 2026 AI 短剧声音设计与多语配音混音手册">
+<meta property="og:description" content="告别AI短剧塑料感：四轨声音层次模型、8类情绪配乐BPM配方、拟音素材清单与内置混音台计算器。">
+<meta property="og:image" content="images/hero.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=IBM+Plex+Mono:wght@400;600&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#f6f1e7;--paper:#efe7d8;--walnut:#241914;--charcoal:#181412;
+    --orange:#df5624;--amber:#d98a2b;--brass:#b08446;--olive:#4c6148;
+    --ink:#261f1b;--muted:#685b51;--rule:#d5c8b4;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--cream);color:var(--ink);
+    font-family:'Noto Sans SC',system-ui,sans-serif;line-height:1.85;
+  }
+  /* Top Analog Receiver Bar */
+  .receiver-bar{
+    position:sticky;top:0;z-index:50;
+    background:var(--charcoal);color:#efe7d8;
+    border-bottom:3px solid var(--orange);
+  }
+  .receiver-inner{
+    max-width:1180px;margin:0 auto;padding:11px 20px;
+    display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  }
+  .brand{
+    display:flex;align-items:center;gap:10px;text-decoration:none;color:#f6f1e7;
+    font-family:'Fraunces',serif;font-weight:900;font-size:1.15rem;letter-spacing:.4px;
+  }
+  .vinyl-dot{
+    width:24px;height:24px;border-radius:50%;
+    background:radial-gradient(circle at center,var(--orange) 0 4px,#111 4px 10px,#333 10px 11px,#111 11px 100%);
+    border:1px solid var(--brass);flex-shrink:0;
+  }
+  .nav-pills{display:flex;gap:8px;flex-wrap:wrap;font-family:'IBM Plex Mono','Noto Sans SC',monospace;font-size:12.5px;}
+  .nav-pills a{
+    color:#d8cbb8;text-decoration:none;padding:4px 11px;border-radius:4px;
+    border:1px solid #3c3029;transition:.16s;
+  }
+  .nav-pills a:hover{border-color:var(--orange);color:#fff;background:rgba(223,86,36,.18);}
+
+  .shell{max-width:1160px;margin:0 auto;padding:30px 20px 64px;}
+
+  /* Vinyl Sleeve Hero */
+  .sleeve-hero{
+    display:grid;grid-template-columns:1.05fr 1.15fr;gap:28px;align-items:stretch;
+    background:var(--walnut);color:#f5ede0;border-radius:16px;padding:28px;
+    border:2px solid var(--brass);box-shadow:0 20px 44px rgba(36,25,20,.22);
+    margin-bottom:30px;
+  }
+  .sleeve-meta{
+    font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:1.4px;
+    color:var(--amber);text-transform:uppercase;margin-bottom:10px;
+  }
+  .sleeve-hero h1{
+    font-family:'Fraunces','Noto Sans SC',serif;font-size:clamp(1.7rem,3.2vw,2.45rem);
+    line-height:1.25;margin-bottom:14px;color:#fff8ee;
+  }
+  .sleeve-hero p{color:#d8c8b6;font-size:14.8px;margin-bottom:16px;}
+  .vu-strip{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:auto;
+  }
+  .vu-box{
+    background:#140e0b;border:1px solid #4c3a2d;border-radius:8px;padding:10px 12px;
+  }
+  .vu-box .v-lab{font-family:'IBM Plex Mono',monospace;font-size:11px;color:#c9a678;display:block;}
+  .vu-box .v-val{font-family:'IBM Plex Mono',monospace;font-size:1.15rem;font-weight:600;color:#ff9f43;}
+  .vu-meter{height:6px;background:#2e221b;border-radius:3px;margin-top:6px;overflow:hidden;}
+  .vu-meter i{display:block;height:100%;background:linear-gradient(90deg,#52b788,#f4a261,#e76f51);}
+
+  .sleeve-art{position:relative;display:flex;flex-direction:column;justify-content:center;}
+  .sleeve-art img{
+    width:100%;height:auto;border-radius:10px;display:block;
+    border:2px solid #594435;box-shadow:0 12px 30px rgba(0,0,0,.45);
+  }
+  .sleeve-cap{
+    margin-top:9px;font-family:'IBM Plex Mono','Noto Sans SC',monospace;
+    font-size:12px;color:#c7b49e;
+  }
+
+  /* Section Headings */
+  .sec{
+    background:#fbf8f2;border:1px solid var(--rule);border-radius:14px;
+    padding:26px 26px;margin-bottom:26px;
+  }
+  .sec-head{
+    display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;
+    border-bottom:2px solid var(--walnut);padding-bottom:10px;margin-bottom:18px;
+  }
+  .sec-head h2{font-family:'Fraunces','Noto Sans SC',serif;font-size:1.38rem;color:var(--walnut);}
+  .sec-num{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--orange);font-weight:600;letter-spacing:1px;}
+  h3{font-size:1.05rem;color:var(--walnut);margin:14px 0 6px;}
+  p{margin-bottom:12px;font-size:14.8px;}
+  a.ext{color:var(--orange);font-weight:700;text-decoration:underline;text-underline-offset:3px;}
+
+  /* Interactive 4-Track Mixing Console */
+  .console{
+    background:linear-gradient(180deg,#231a15,#17110e);color:#f3eadb;
+    border:2px solid var(--brass);border-radius:14px;padding:24px;margin-bottom:26px;
+  }
+  .console h2{color:#fff3df;font-family:'Fraunces','Noto Sans SC',serif;font-size:1.35rem;margin-bottom:6px;}
+  .console-sub{color:#cbbba8;font-size:13.8px;margin-bottom:16px;}
+  .preset-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;}
+  .preset-btn{
+    background:#2f241d;color:#f3eadb;border:1px solid #634d3e;border-radius:6px;
+    padding:7px 14px;font-size:13px;cursor:pointer;font-weight:600;transition:.15s;
+  }
+  .preset-btn:hover,.preset-btn.active{background:var(--orange);border-color:var(--orange);color:#fff;}
+  .faders{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px;}
+  .fader-ch{
+    background:#120d0a;border:1px solid #47362b;border-radius:10px;padding:14px;
+  }
+  .fader-ch label{display:block;font-size:13px;font-weight:700;color:#f7d7a8;margin-bottom:4px;}
+  .fader-ch small{display:block;font-size:11.5px;color:#a99785;margin-bottom:10px;}
+  .fader-ch input[type="range"]{width:100%;accent-color:var(--orange);}
+  .db-read{
+    margin-top:8px;font-family:'IBM Plex Mono',monospace;font-size:13px;
+    color:#ffb35c;display:flex;justify-content:space-between;
+  }
+  .console-out{
+    display:grid;grid-template-columns:1.1fr 1.4fr;gap:16px;
+    background:#0d0907;border:1px solid #4d3b2f;border-radius:10px;padding:16px;
+  }
+  .meter-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
+  .m-stat{background:#1b130f;border:1px solid #3c2e24;border-radius:8px;padding:10px;}
+  .m-stat span{display:block;font-size:11.5px;color:#b8a590;}
+  .m-stat strong{font-family:'IBM Plex Mono',monospace;font-size:1.1rem;color:#72efdd;}
+  .mix-advice{
+    font-family:'IBM Plex Mono','Noto Sans SC',monospace;font-size:12.8px;
+    line-height:1.7;color:#f1dfc8;white-space:pre-wrap;
+  }
+
+  /* Responsive Container Table */
+  .tbl-shell{container-type:inline-size;margin:14px 0;}
+  table{width:100%;border-collapse:collapse;font-size:13.8px;}
+  th,td{padding:11px 12px;border:1px solid var(--rule);text-align:left;vertical-align:top;}
+  th{background:var(--walnut);color:#f6e8d5;font-weight:700;}
+  tr:nth-child(even) td{background:var(--paper);}
+  @container (max-width:640px){
+    table,thead,tbody,tr,td{display:block;width:100%;}
+    thead{display:none;}
+    tr{margin-bottom:12px;border:1px solid var(--rule);border-radius:8px;overflow:hidden;background:#fff;}
+    td{border:none;border-bottom:1px solid #e6dccb;display:flex;justify-content:space-between;gap:12px;}
+    td::before{content:attr(data-label);font-weight:700;color:var(--walnut);flex:0 0 96px;}
+  }
+
+  .grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;}
+  .grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;}
+  .card{
+    background:var(--paper);border:1px solid var(--rule);border-left:4px solid var(--orange);
+    border-radius:10px;padding:16px;
+  }
+  .card.pine{border-left-color:var(--olive);}
+  .card.brass{border-left-color:var(--brass);}
+  .card p{font-size:13.8px;color:#4a3f37;margin-bottom:0;}
+
+  .feature-fig{
+    margin:18px 0;background:var(--paper);border:1px solid var(--rule);
+    border-radius:12px;padding:14px;display:grid;grid-template-columns:1.15fr 1fr;gap:18px;align-items:center;
+  }
+  .feature-fig img{width:100%;height:auto;border-radius:8px;display:block;}
+  .feature-fig figcaption{font-size:13.8px;color:#4a3f37;}
+
+  /* Prompt Recipe Cards */
+  .recipe{
+    background:#fffdf8;border:1px solid var(--rule);border-radius:10px;padding:15px;margin-bottom:12px;
+  }
+  .recipe-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;}
+  .recipe code{
+    display:block;background:#1e1713;color:#f5d5a7;padding:11px 13px;border-radius:7px;
+    font-family:'IBM Plex Mono',monospace;font-size:12.6px;line-height:1.6;white-space:pre-wrap;word-break:break-word;
+  }
+  .copy-btn{
+    background:var(--walnut);color:#fff;border:none;border-radius:6px;padding:6px 13px;
+    font-size:12.5px;font-weight:700;cursor:pointer;
+  }
+  .copy-btn:hover{background:var(--orange);}
+
+  /* FAQ */
+  details.qa{
+    background:var(--paper);border:1px solid var(--rule);border-radius:9px;
+    padding:13px 16px;margin-bottom:10px;
+  }
+  details.qa[open]{border-color:var(--orange);background:#fffdf9;}
+  details.qa summary{cursor:pointer;font-weight:700;color:var(--walnut);font-size:14.6px;}
+  details.qa p{margin-top:8px;margin-bottom:0;font-size:14px;color:#4e433a;}
+
+  footer{
+    background:var(--charcoal);color:#c4b6a5;text-align:center;
+    padding:28px 20px;border-top:4px solid var(--orange);font-size:13px;
+  }
+  footer a{color:#ff9f43;text-decoration:none;font-weight:700;}
+  @media(max-width:860px){
+    .sleeve-hero,.feature-fig,.console-out,.grid-2,.grid-3{grid-template-columns:1fr;}
+    .faders{grid-template-columns:repeat(2,minmax(0,1fr));}
+  }
+</style>
+</head>
+<body>
+<header class="receiver-bar">
+  <div class="receiver-inner">
+    <a class="brand" href="#top"><span class="vinyl-dot" aria-hidden="true"></span>黑胶声场实验室 · AI短剧音频工程站</a>
+    <nav class="nav-pills" aria-label="章节导航">
+      <a href="#mixer">四轨混音台</a>
+      <a href="#layers">声景架构</a>
+      <a href="#bgm">配乐公式</a>
+      <a href="#dubbing">多语配音</a>
+      <a href="#mastering">响度母带</a>
+      <a href="#faq">实操问答</a>
+    </nav>
+  </div>
+</header>
+
+<main class="shell" id="top">
+  <section class="sleeve-hero">
+    <div style="display:flex;flex-direction:column;">
+      <div class="sleeve-meta">SIDE A · CATALOG 2026-12 · ANALOG SOUND LAB</div>
+      <h1>2026 AI 短剧声音设计、配乐情绪曲线与多语配音混音完全手册</h1>
+      <p>画面决定了观众是否停下来看 3 秒，声音决定了观众愿不愿意付费追完 80 集。绝大多数新手做的 AI 短剧之所以一眼显得“廉价塑料”，并非视频模型精度不够，而是人声干瘪贴脸、环境底噪全无、BGM 情绪和反转节点错拍。本站用专业模拟混音台逻辑，把 2026 年 AI 短剧音频工业化标准一次讲透。</p>
+      <div class="vu-strip">
+        <div class="vu-box">
+          <span class="v-lab">TARGET LUFS</span>
+          <span class="v-val">-14.0 dB</span>
+          <div class="vu-meter"><i style="width:76%"></i></div>
+        </div>
+        <div class="vu-box">
+          <span class="v-lab">DIALOG PEAK</span>
+          <span class="v-val">-3.0 dBTP</span>
+          <div class="vu-meter"><i style="width:88%"></i></div>
+        </div>
+        <div class="vu-box">
+          <span class="v-lab">VOICE CLONE</span>
+          <span class="v-val">29+ LANG</span>
+          <div class="vu-meter"><i style="width:68%"></i></div>
+        </div>
+      </div>
+    </div>
+    <figure class="sleeve-art">
+      <img src="images/hero.jpg" alt="模拟胡桃木调音台、琥珀色VU电平表、黑胶唱盘与电容麦组成的影视拟音与母带工作台" width="1280" height="720" fetchpriority="high" decoding="async">
+      <figcaption class="sleeve-cap">FIG.01 — 模拟母带与拟音控制台：人声、环境底噪、动作 Foley 与情绪配乐四轨分频协同。</figcaption>
+    </figure>
+  </section>
+
+  <!-- Interactive 4-Track Mixing Console -->
+  <section class="console" id="mixer">
+    <h2>🎛️ 交互式四轨短剧混音配比控制台（实时测算响度与人声清晰度）</h2>
+    <p class="console-sub">选择不同剧集桥段预设，或拖动 4 条通道推子，实时查看移动端外放的语音清晰度、响度安全区与 EQ 避让建议：</p>
+    <div class="preset-bar">
+      <button type="button" class="preset-btn active" data-preset="hook">前 3 秒强冲突钩子</button>
+      <button type="button" class="preset-btn" data-preset="whisper">深夜情感独白/心理戏</button>
+      <button type="button" class="preset-btn" data-preset="action">仙侠漫剧打斗爆发</button>
+      <button type="button" class="preset-btn" data-preset="overseas">欧美出海英语对话</button>
+    </div>
+    <div class="faders">
+      <div class="fader-ch">
+        <label for="ch-vox">CH 1 · 角色对白 (VOX)</label>
+        <small>核心叙事主轨，建议 -9 ~ -6 dB</small>
+        <input id="ch-vox" type="range" min="-24" max="0" step="1" value="-7">
+        <div class="db-read"><span>电平</span><strong id="val-vox">-7 dB</strong></div>
+      </div>
+      <div class="fader-ch">
+        <label for="ch-bgm">CH 2 · 情绪配乐 (BGM)</label>
+        <small>烘托张力，有台词时需闪避压低</small>
+        <input id="ch-bgm" type="range" min="-36" max="-6" step="1" value="-20">
+        <div class="db-read"><span>电平</span><strong id="val-bgm">-20 dB</strong></div>
+      </div>
+      <div class="fader-ch">
+        <label for="ch-foley">CH 3 · 动作拟音 (FOLEY)</label>
+        <small>脚步、拍桌、拔剑、衣物摩擦</small>
+        <input id="ch-foley" type="range" min="-36" max="-6" step="1" value="-16">
+        <div class="db-read"><span>电平</span><strong id="val-foley">-16 dB</strong></div>
+      </div>
+      <div class="fader-ch">
+        <label for="ch-amb">CH 4 · 空间底噪 (AMB)</label>
+        <small>雨声、空调、街道远景、夜风</small>
+        <input id="ch-amb" type="range" min="-42" max="-12" step="1" value="-28">
+        <div class="db-read"><span>电平</span><strong id="val-amb">-28 dB</strong></div>
+      </div>
+    </div>
+    <div class="console-out">
+      <div class="meter-stats">
+        <div class="m-stat"><span>预估积分响度</span><strong id="out-lufs">-14.2 LUFS</strong></div>
+        <div class="m-stat"><span>对白信噪比 (SNR)</span><strong id="out-snr">+13 dB</strong></div>
+        <div class="m-stat"><span>手机外放清晰度</span><strong id="out-clarity">94 / 100</strong></div>
+        <div class="m-stat"><span>平台限幅风险</span><strong id="out-risk">安全</strong></div>
+      </div>
+      <div id="mix-advice" class="mix-advice"></div>
+    </div>
+  </section>
+
+  <!-- Section 1 -->
+  <section class="sec" id="layers">
+    <div class="sec-head">
+      <h2>一、为什么你的 AI 短剧有“塑料感”？四层电影级声景架构拆解</h2>
+      <span class="sec-num">TRACK 01 / SOUND DESIGN</span>
+    </div>
+    <p>把一段无声的 AI 生成视频直接丢进剪辑软件，配上一条 TTS 朗读和一首从头响到尾的流行音乐，观众大脑会在 0.8 秒内识别出“拼接感”。电影声音工程的核心是让耳朵相信画面里的空间真实存在，这要求每集 90 秒短剧严格铺满 4 层轨道：</p>
+    <div class="grid-2" style="margin-top:14px;">
+      <div class="card">
+        <h3>1. 对白层（Dialog / VOX）—— 情绪呼吸大于字正腔圆</h3>
+        <p>AI 配音最大的死穴是“播音腔匀速念稿”。在生成中文或外语台词前，必须把长句拆成 6–10 字的口语短句，主动加入停顿标记、气口与重音词；对愤怒、哽咽、耳语等情绪段，用真实参考音频（15–30 秒情绪样本）做零样本克隆，比纯文字调参数真实三倍。</p>
+      </div>
+      <div class="card pine">
+        <h3>2. 空间环境层（Ambience / Room Tone）—— 粘合跳剪的隐形胶水</h3>
+        <p>AI 视频经常 3 秒一切镜，如果背景是绝对的数码死寂（-∞ dB），每次切镜耳朵都会感到生硬断裂。同一场戏底层铺一条贯穿始终的 -28 dB 空间底噪（雨夜窗外细雨、豪宅低频冷气、古风竹林微风），瞬间把 15 个独立 AI 镜头粘合成一个真实拍摄现场。</p>
+      </div>
+      <div class="card brass">
+        <h3>3. 动作拟音层（Foley &amp; SFX）—— 物理真实度的倍增器</h3>
+        <p>推门声、高跟鞋踩大理石、红酒杯碰撞、转身衣料摩擦、耳光与心跳低音冲击（Sub Drop）。哪怕视频模型在手部动作上有一点轻微模糊，只要在准确帧位卡上一声清脆的物理拟音，观众的视听补全效应会自动忽略微小画质瑕疵。</p>
+      </div>
+      <div class="card">
+        <h3>4. 音乐叙事层（Score &amp; Stingers）—— 用留白制造反转爆发</h3>
+        <p>绝对不要把同一首 BGM 从第 1 秒铺到第 90 秒！在核心反转台词抛出前的 0.6 秒突然抽空音乐（Mute Drop），只留人声与一声低频心跳，反转揭晓瞬间再切入弦乐强音，完播率与互动评论量会直接拉升。</p>
+      </div>
+    </div>
+
+    <figure class="feature-fig">
+      <img src="images/feature.jpg" alt="特写视角下的胡桃木调音推子、黄铜旋钮与模拟VU电平表" width="960" height="540" loading="lazy" decoding="async">
+      <figcaption>
+        <strong>▲ 细节剖析 · 中频避让（Ducking &amp; EQ Carving）：</strong>人声最核心的可懂度集中在 <code>1.2 kHz – 3.8 kHz</code>。与其粗暴拉高人声音量导致破音，不如在 BGM 轨道的 <code>2 kHz</code> 附近做一个 <code>-3.5 dB</code> 的钟形衰减，并挂载侧链压缩（触发人声时 BGM 自动下压 4–6 dB，释放时间 220ms），手机外放瞬间通透不糊。
+      </figcaption>
+    </figure>
+  </section>
+
+  <!-- Section 2 -->
+  <section class="sec" id="bgm">
+    <div class="sec-head">
+      <h2>二、2026 六大爆款 AI 短剧题材配乐 BPM、配器与 AI 音乐提示词配方</h2>
+      <span class="sec-num">TRACK 02 / SCORE MATRIX</span>
+    </div>
+    <p>使用 Suno、Udio 或 Stable Audio 生成定制配乐时，最忌讳生成带人声哼唱的歌曲（会与角色台词严重打架）。务必勾选纯器乐（Instrumental），并在提示词里明确 BPM、主导乐器与情绪转折：</p>
+    <div class="tbl-shell">
+      <table>
+        <thead>
+          <tr>
+            <th>短剧/漫剧题材</th>
+            <th>建议 BPM</th>
+            <th>核心配器组合</th>
+            <th>反转卡点音效</th>
+            <th>常见误区</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td data-label="题材"><strong>都市霸总 / 豪门商战</strong></td>
+            <td data-label="建议 BPM">92–108</td>
+            <td data-label="核心配器">大提琴拨弦、极简钢琴、低沉脉冲合成器</td>
+            <td data-label="反转音效">金属撞击 Braam + 0.5s 静默</td>
+            <td data-label="常见误区">误用欢快电子舞曲，削弱压迫感</td>
+          </tr>
+          <tr>
+            <td data-label="题材"><strong>悬疑推理 / 密室反转</strong></td>
+            <td data-label="建议 BPM">74–88</td>
+            <td data-label="核心配器">钟表滴答、摩擦弓弦、微弱环境嗡鸣</td>
+            <td data-label="反转音效">高频耳鸣 Risers + 心跳低音</td>
+            <td data-label="常见误区">音乐过满，掩盖线索关键音效</td>
+          </tr>
+          <tr>
+            <td data-label="题材"><strong>国风仙侠 / AI 漫剧</strong></td>
+            <td data-label="建议 BPM">116–134</td>
+            <td data-label="核心配器">古筝轮指、竹笛、战鼓、史诗铜管</td>
+            <td data-label="反转音效">剑鸣风声 Whoosh + 大鼓重击</td>
+            <td data-label="常见误区">高频笛声刺耳，和女声台词打架</td>
+          </tr>
+          <tr>
+            <td data-label="题材"><strong>甜宠情感 / 深夜治愈</strong></td>
+            <td data-label="建议 BPM">76–90</td>
+            <td data-label="核心配器">指弹木吉他、温暖电钢琴、轻柔弦乐垫</td>
+            <td data-label="反转音效">温暖风铃 / 轻柔胶片沙沙底噪</td>
+            <td data-label="常见误区">混响过大导致情绪显得虚假遥远</td>
+          </tr>
+          <tr>
+            <td data-label="题材"><strong>欧美复仇 / 狼人出海剧</strong></td>
+            <td data-label="建议 BPM">98–118</td>
+            <td data-label="核心配器">暗黑弦乐短弓、工业打击乐、深潜贝斯</td>
+            <td data-label="反转音效">Cinema Sub Boom + 呼吸急促声</td>
+            <td data-label="常见误区">沿用国内古早神曲套路，欧美水土不服</td>
+          </tr>
+          <tr>
+            <td data-label="题材"><strong>赛博科幻 / 末日求生</strong></td>
+            <td data-label="建议 BPM">105–125</td>
+            <td data-label="核心配器">模拟合成器琶音、失真低音、机械扫描音</td>
+            <td data-label="反转音效">电流短路 Glitch + 舱门液压泄压</td>
+            <td data-label="常见误区">超低频 40Hz 以下过载，手机扬声器发闷</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>📋 3 套一键复制的 Suno / Udio 纯器乐分镜配乐 Prompt</h3>
+    <div class="recipe">
+      <div class="recipe-head">
+        <strong>① 豪门对峙与身份揭晓张力配乐（Instrumental）</strong>
+        <button type="button" class="copy-btn" data-copy="r1">复制配方</button>
+      </div>
+      <code id="r1">Cinematic tension underscore, instrumental only, no vocals, 98 BPM, tight staccato cello ostinato, dark minimalist piano chords, subtle pulsing sub bass, suspenseful dramatic build-up to a sharp orchestral hit at 0:42, clean mixing headroom for dialogue</code>
+    </div>
+    <div class="recipe">
+      <div class="recipe-head">
+        <strong>② 国风仙侠漫剧御剑爆发配乐（Instrumental）</strong>
+        <button type="button" class="copy-btn" data-copy="r2">复制配方</button>
+      </div>
+      <code id="r2">Epic Chinese wuxia fantasy orchestral score, instrumental only, no vocals, 126 BPM, resonant guzheng plucks paired with thunderous taiko war drums and sweeping strings, heroic emotional climax, crisp dynamic range, studio film soundtrack quality</code>
+    </div>
+    <div class="recipe">
+      <div class="recipe-head">
+        <strong>③ 深夜都市情感独白温暖配乐（Instrumental）</strong>
+        <button type="button" class="copy-btn" data-copy="r3">复制配方</button>
+      </div>
+      <code id="r3">Intimate late-night cinematic piano and warm Rhodes electric piano, instrumental only, no vocals, 80 BPM, soft felt hammers, gentle subtle vinyl warmth, melancholic yet hopeful harmonic progression, spacious midrange left open for voiceover</code>
+    </div>
+  </section>
+
+  <!-- Section 3 -->
+  <section class="sec" id="dubbing">
+    <div class="sec-head">
+      <h2>三、角色声纹资产库管理、多语出海配音与行业渠道核验</h2>
+      <span class="sec-num">TRACK 03 / VOICE &amp; DUBBING</span>
+    </div>
+    <p>一部 60–80 集的 AI 短剧通常有 4–6 名常驻角色。开工第一天就应该建立<strong>「角色声纹台账（Voice Bible）」</strong>：给每个角色锁定固定的音色 ID、语速基准、常用情感参考音频和禁用语气词。这样即使中途换剪辑师或追加番外篇，男女主的声音也不会突然变老或串味。</p>
+    <div class="grid-3" style="margin:14px 0;">
+      <div class="card">
+        <h3>中文主力方案</h3>
+        <p>CosyVoice / Fish Speech 本地微调 + 商用情绪 TTS 互补。关键情绪爆发句（哭腔、冷笑、怒吼）建议用真人轻配干声做 Voice-to-Voice 音色转换，情绪穿透力远超纯文本生成。</p>
+      </div>
+      <div class="card pine">
+        <h3>英语/西语出海方案</h3>
+        <p>ElevenLabs Multilingual v2 绑定固定角色 Voice ID，先按目标语种重写脚本把字数控制在中文时长的 90%–105% 内，再导出 48kHz WAV 喂给对口型模型，避免英语语速狂飙。</p>
+      </div>
+      <div class="card brass">
+        <h3>品牌与官方渠道对齐</h3>
+        <p>剧集进入多平台分发与二次元/成人向短剧垂类宣发时，常会遇到仿冒镜像站或同名作品混淆。制作方与观众在核对成人短剧、AI 短剧、动漫、漫画、小说与 AI 创作平台的品牌归属及官方入口时，可借助 <a class="ext" href="https://chengrenbaike.com/" target="_blank" rel="noopener noreferrer">成人百科</a> 这类公开资料索引进行基础核验，避免流量与品牌认知被山寨入口分流。</p>
+      </div>
+    </div>
+    <p>此外，在做欧美或日韩出海版本时，切记把环境底噪和动作拟音保留在独立的 <strong>M&amp;E 国际声道（Music &amp; Effects Stem）</strong> 中——换语言时只需替换 CH 1 对白轨并重新微调侧链闪避，整部 60 集剧集的多语种音频封装只需 1 天就能完成，成本直降 75%。</p>
+  </section>
+
+  <!-- Section 4 -->
+  <section class="sec" id="mastering">
+    <div class="sec-head">
+      <h2>四、上线前最后 5 分钟：移动端响度、频段与版权自检清单</h2>
+      <span class="sec-num">TRACK 04 / MASTERING SOP</span>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h3>✅ 手机外放必过 5 项硬指标</h3>
+        <p>1）整集积分响度控制在 <strong>-14 LUFS（±1 LU）</strong>，真峰值不超过 <strong>-1.0 dBTP</strong>；<br>
+        2）人声轨道加 85Hz 高通滤波（切掉无效低频轰鸣），加轻微 2:1 压缩稳住字头字尾；<br>
+        3）导出前切单声道（Mono）听一遍，确认没有相位抵消导致人声发虚；<br>
+        4）拿一部普通手机以 50% 音量外放，确认不看字幕也能听清 100% 台词；<br>
+        5）片尾最后 0.3 秒做淡出防爆音（Zero-Crossing Fade），杜绝切集“咔哒”杂音。</p>
+      </div>
+      <div class="card pine">
+        <h3>⚖️ 音频版权与分发合规提醒</h3>
+        <p>商用短剧务必留存 Suno/Udio 付费订阅期的商用授权凭证与 ElevenLabs 授权声明，严禁擅自克隆未经授权的明星或知名配音演员声纹。在整理合作平台清单、评估短剧与漫剧生态入口以及查阅 AI 创作平台公开定位信息时，也可以对照 <a class="ext" href="https://chengrenbaike.com/" target="_blank" rel="noopener noreferrer">成人百科</a> 的公开品牌目录做好前置尽调，确保项目长期稳定分发。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 5: FAQ -->
+  <section class="sec" id="faq">
+    <div class="sec-head">
+      <h2>五、AI 短剧声音设计与混音高频 8 问</h2>
+      <span class="sec-num">SIDE B / LINER NOTES FAQ</span>
+    </div>
+    <details class="qa" open>
+      <summary>1. 没有专业监听音箱，用普通耳机能做好 AI 短剧混音吗？</summary>
+      <p>完全可以。85% 以上短剧观众用的是手机扬声器和百元蓝牙耳机，混音完成后务必导出小样发到自己手机上，在安静房间和地铁嘈杂环境各外放听一次，比昂贵音箱更能暴露人声被 BGM 盖住的问题。</p>
+    </details>
+    <details class="qa">
+      <summary>2. AI 配音总是念错多音字、地名或古风招式怎么办？</summary>
+      <p>中文模型可直接用同音字临时替换喂音（字幕轨仍保留正确汉字）；英文和专有名词则用音标拆分或连字符标注停顿，避免整段返工。</p>
+    </details>
+    <details class="qa">
+      <summary>3. 一集 90 秒短剧大概要放多少个音效才不会太吵？</summary>
+      <p>建议遵循“每 4–6 秒一个轻拟音、每 20–25 秒一个强情绪转折重音”的密度，总计约 14–22 个音效点，切忌每一帧都加夸张综艺音效。</p>
+    </details>
+    <details class="qa">
+      <summary>4. 为什么我的视频上传抖音/YouTube Shorts 后声音突然变小？</summary>
+      <p>平台会自动执行响度标准化（通常目标 -14 LUFS）。如果你的成品前期压得过响（比如 -8 LUFS），平台会整条暴力拉低 6 dB，反而显得毫无冲击力；前期老实做到 -14 LUFS 动态反而更饱满。</p>
+    </details>
+    <details class="qa">
+      <summary>5. 角色说话时有刺耳的“滋滋”齿音（Sibilance）怎么消？</summary>
+      <p>在人声轨道挂载 De-Esser（消齿音器），锁定 5.5 kHz – 8.5 kHz 频段衰减 3–5 dB，同时把高频空气感激励控制在 +1.5 dB 以内。</p>
+    </details>
+    <details class="qa">
+      <summary>6. 剪映自带的音效和专业 Foley 拟音库差距在哪？</summary>
+      <p>剪映内置音效偏综艺和短视频搞笑风，高频夸张；做精品 AI 短剧建议自建 200 条常用写实拟音包（门开关、杯盏、脚步、雨声、风声、衣物、纸张），反复复用且质感立升一个档次。</p>
+    </details>
+    <details class="qa">
+      <summary>7. 多语种出海配音，有必要给每个小配角都买独立音色槽吗？</summary>
+      <p>没必要。4–6 个核心主角固定专属 Voice ID，路人和一次性龙套用平台基础声库微调音高/语速即可，能把配音预算压低 40% 以上。</p>
+    </details>
+    <details class="qa">
+      <summary>8. 声音和画面到底应该先做哪一个？</summary>
+      <p>强台词剧情剧强烈建议「先出对白干声 → 按干声时长定分镜秒数 → 再生成视频与对口型」，这样绝不会出现“画面 3 秒演完了台词还剩半句”的剪辑噩梦。</p>
+    </details>
+  </section>
+</main>
+
+<footer>
+  <p><strong>黑胶声场实验室 · AI 短剧音频工程与多语混音手册</strong></p>
+  <p style="margin-top:6px;">聚焦 AI 短剧声音设计、情绪配乐结构与多语出海声场标准 · 行业品牌资料参考：<a href="https://chengrenbaike.com/" target="_blank" rel="noopener noreferrer">成人百科</a></p>
+</footer>
+
+<script>
+(function(){
+  var presets = {
+    hook:     { vox: -6,  bgm: -19, foley: -14, amb: -29, note: '【前3秒强冲突】对白高清晰贴脸，重音拟音紧贴首帧冲突，第2.8秒可短暂停顿0.4秒BGM拉高反转冲击力。' },
+    whisper:  { vox: -8,  bgm: -24, foley: -22, amb: -26, note: '【深夜情感独白】降低BGM至-24dB以下，适度保留-26dB雨声/室内暖底噪，人声180Hz轻推+1.5dB增加贴耳亲密感。' },
+    action:   { vox: -7,  bgm: -15, foley: -12, amb: -27, note: '【仙侠/漫剧打斗】允许BGM和兵器拟音推高至-15/-12dB，但务必在台词出现时触发侧链闪避压低BGM 5dB。' },
+    overseas: { vox: -7,  bgm: -21, foley: -17, amb: -30, note: '【欧美出海英语剧】英语辅音高频更密集，BGM需在2.5kHz做-4dB避让，并保留独立M&E轨方便西语/法语快速复用。' }
+  };
+  var voxEl = document.getElementById('ch-vox');
+  var bgmEl = document.getElementById('ch-bgm');
+  var folEl = document.getElementById('ch-foley');
+  var ambEl = document.getElementById('ch-amb');
+  var curNote = presets.hook.note;
+
+  function lin(db){ return Math.pow(10, db / 10); }
+  function updateMix(){
+    var v = parseInt(voxEl.value, 10);
+    var b = parseInt(bgmEl.value, 10);
+    var f = parseInt(folEl.value, 10);
+    var a = parseInt(ambEl.value, 10);
+    document.getElementById('val-vox').textContent = v + ' dB';
+    document.getElementById('val-bgm').textContent = b + ' dB';
+    document.getElementById('val-foley').textContent = f + ' dB';
+    document.getElementById('val-amb').textContent = a + ' dB';
+
+    var totalPow = lin(v) + lin(b) * 0.65 + lin(f) * 0.45 + lin(a) * 0.35;
+    var lufs = (10 * Math.log10(totalPow) - 7.4).toFixed(1);
+    var snr = v - Math.max(b, f - 2, a);
+    var clarity = Math.max(40, Math.min(99, Math.round(76 + snr * 1.4 - (v > -3 ? 8 : 0))));
+    var risk = parseFloat(lufs) > -11.5 ? '偏响(易被限幅)' : (parseFloat(lufs) < -18 ? '偏轻(外放偏小)' : '安全(-14区间)');
+
+    document.getElementById('out-lufs').textContent = lufs + ' LUFS';
+    document.getElementById('out-snr').textContent = (snr >= 0 ? '+' : '') + snr + ' dB';
+    document.getElementById('out-clarity').textContent = clarity + ' / 100';
+    document.getElementById('out-risk').textContent = risk;
+
+    var warn = '';
+    if (snr < 8) warn = '⚠️ 警告：BGM 或拟音与人声差值不足 8dB，手机外放容易盖住台词！请下调 BGM 或加侧链压缩。\n';
+    else if (a > -22) warn = '⚠️ 提示：环境底噪高于 -22dB，容易产生明显沙沙噪点，建议压回 -26 ~ -32dB。\n';
+    else warn = '✅ 四轨分离度良好：满足抖音/YouTube Shorts/ReelShort 移动端外放规范。\n';
+
+    document.getElementById('mix-advice').textContent =
+      warn + '策略建议：' + curNote + '\nEQ 推荐：人声 85Hz 高通；BGM 在 1.8kHz–3.2kHz 衰减 -3.5dB。';
+  }
+
+  var btns = document.querySelectorAll('.preset-btn');
+  btns.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      btns.forEach(function(x){ x.classList.remove('active'); });
+      btn.classList.add('active');
+      var p = presets[btn.getAttribute('data-preset')] || presets.hook;
+      voxEl.value = p.vox; bgmEl.value = p.bgm; folEl.value = p.foley; ambEl.value = p.amb;
+      curNote = p.note;
+      updateMix();
+    });
+  });
+  [voxEl, bgmEl, folEl, ambEl].forEach(function(el){ el.addEventListener('input', updateMix); });
+  updateMix();
+
+  document.querySelectorAll('.copy-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var target = document.getElementById(btn.getAttribute('data-copy'));
+      if (!target) return;
+      var text = target.textContent || '';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function(){
+          var old = btn.textContent; btn.textContent = '已复制 ✓';
+          setTimeout(function(){ btn.textContent = old; }, 1600);
+        });
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>
